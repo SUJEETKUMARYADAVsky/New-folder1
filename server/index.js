@@ -10,22 +10,35 @@ const {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const sendSuccess = (res, statusCode, data) => {
+  return res.status(statusCode).json({
+    success: true,
+    data,
+    error: null,
+  });
+};
+
+const sendError = (res, statusCode, message) => {
+  return res.status(statusCode).json({
+    success: false,
+    data: null,
+    error: { message },
+  });
+};
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.get("/health", (req, res) => {
-  res.json({ success: true, message: "Server is running" });
+  return sendSuccess(res, 200, { message: "Server is running" });
 });
 
 app.get("/tasks", async (req, res) => {
   try {
     const tasks = await getAllTasks();
-    res.json({ success: true, data: tasks });
+    return sendSuccess(res, 200, tasks);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: "Failed to fetch tasks",
-    });
+    return sendError(res, 500, "Failed to fetch tasks");
   }
 });
 
@@ -34,22 +47,13 @@ app.post("/tasks", async (req, res) => {
     const { title } = req.body;
 
     if (typeof title !== "string" || title.trim().length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: "Title is required",
-      });
+      return sendError(res, 400, "Title is required");
     }
 
     const newTask = await createTask(title.trim());
-    return res.status(201).json({
-      success: true,
-      data: newTask,
-    });
+    return sendSuccess(res, 201, newTask);
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: "Failed to create task",
-    });
+    return sendError(res, 500, "Failed to create task");
   }
 });
 
@@ -59,30 +63,18 @@ app.patch("/tasks/:id", async (req, res) => {
     const { completed } = req.body;
 
     if (typeof completed !== "boolean") {
-      return res.status(400).json({
-        success: false,
-        error: "completed must be a boolean",
-      });
+      return sendError(res, 400, "completed must be a boolean");
     }
 
     const updatedTask = await updateTaskCompletion(id, completed);
 
     if (!updatedTask) {
-      return res.status(404).json({
-        success: false,
-        error: "Task not found",
-      });
+      return sendError(res, 404, "Task not found");
     }
 
-    return res.json({
-      success: true,
-      data: updatedTask,
-    });
+    return sendSuccess(res, 200, updatedTask);
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: "Failed to update task",
-    });
+    return sendError(res, 500, "Failed to update task");
   }
 });
 
@@ -92,22 +84,21 @@ app.delete("/tasks/:id", async (req, res) => {
     const removed = await deleteTask(id);
 
     if (!removed) {
-      return res.status(404).json({
-        success: false,
-        error: "Task not found",
-      });
+      return sendError(res, 404, "Task not found");
     }
 
-    return res.json({
-      success: true,
-      data: { id },
-    });
+    return sendSuccess(res, 200, { id });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: "Failed to delete task",
-    });
+    return sendError(res, 500, "Failed to delete task");
   }
+});
+
+app.use((req, res, next) => {
+  if (req.path.startsWith("/tasks") || req.path === "/health") {
+    return sendError(res, 404, "Endpoint not found");
+  }
+
+  return next();
 });
 
 app.get("*", (req, res) => {

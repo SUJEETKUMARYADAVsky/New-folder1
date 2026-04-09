@@ -7,6 +7,8 @@ const taskError = document.getElementById("taskError");
 const formError = document.getElementById("formError");
 const emptyState = document.getElementById("emptyState");
 
+const API_BASE_URL = window.location.origin;
+
 let tasks = [];
 
 const formatDate = (isoString) => {
@@ -41,6 +43,29 @@ const setFormError = (message) => {
 
 const setLoading = (isLoading) => {
   loading.classList.toggle("hidden", !isLoading);
+};
+
+const getApiUrl = (path) => {
+  return `${API_BASE_URL}${path}`;
+};
+
+const getErrorMessage = (error, fallbackMessage) => {
+  if (error && error.message === "Failed to fetch") {
+    return "Cannot connect to backend. Ensure the server is running on http://localhost:3000.";
+  }
+
+  return error.message || fallbackMessage;
+};
+
+const readApiData = async (response, fallbackMessage) => {
+  const body = await response.json();
+
+  if (!response.ok || !body.success) {
+    const apiMessage = body?.error?.message || fallbackMessage;
+    throw new Error(apiMessage);
+  }
+
+  return body.data;
 };
 
 const renderTasks = () => {
@@ -102,24 +127,19 @@ const fetchTasks = async () => {
   setTaskError("");
 
   try {
-    const response = await fetch("/tasks");
-    const body = await response.json();
-
-    if (!response.ok || !body.success) {
-      throw new Error(body.error || "Unable to load tasks");
-    }
-
-    tasks = body.data;
+    const response = await fetch(getApiUrl("/tasks"));
+    const data = await readApiData(response, "Unable to load tasks");
+    tasks = Array.isArray(data) ? data : [];
     renderTasks();
   } catch (error) {
-    setTaskError(error.message || "Unable to load tasks");
+    setTaskError(getErrorMessage(error, "Unable to load tasks"));
   } finally {
     setLoading(false);
   }
 };
 
 const createTask = async (title) => {
-  const response = await fetch("/tasks", {
+  const response = await fetch(getApiUrl("/tasks"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -127,20 +147,14 @@ const createTask = async (title) => {
     body: JSON.stringify({ title }),
   });
 
-  const body = await response.json();
-
-  if (!response.ok || !body.success) {
-    throw new Error(body.error || "Unable to create task");
-  }
-
-  return body.data;
+  return readApiData(response, "Unable to create task");
 };
 
 const toggleTask = async (id, completed) => {
   setTaskError("");
 
   try {
-    const response = await fetch(`/tasks/${id}`, {
+    const response = await fetch(getApiUrl(`/tasks/${id}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -148,16 +162,11 @@ const toggleTask = async (id, completed) => {
       body: JSON.stringify({ completed }),
     });
 
-    const body = await response.json();
-
-    if (!response.ok || !body.success) {
-      throw new Error(body.error || "Unable to update task");
-    }
-
-    tasks = tasks.map((task) => (task.id === id ? body.data : task));
+    const updatedTask = await readApiData(response, "Unable to update task");
+    tasks = tasks.map((task) => (task.id === id ? updatedTask : task));
     renderTasks();
   } catch (error) {
-    setTaskError(error.message || "Unable to update task");
+    setTaskError(getErrorMessage(error, "Unable to update task"));
     await fetchTasks();
   }
 };
@@ -166,20 +175,16 @@ const removeTask = async (id) => {
   setTaskError("");
 
   try {
-    const response = await fetch(`/tasks/${id}`, {
+    const response = await fetch(getApiUrl(`/tasks/${id}`), {
       method: "DELETE",
     });
 
-    const body = await response.json();
-
-    if (!response.ok || !body.success) {
-      throw new Error(body.error || "Unable to delete task");
-    }
+    await readApiData(response, "Unable to delete task");
 
     tasks = tasks.filter((task) => task.id !== id);
     renderTasks();
   } catch (error) {
-    setTaskError(error.message || "Unable to delete task");
+    setTaskError(getErrorMessage(error, "Unable to delete task"));
   }
 };
 
@@ -202,7 +207,7 @@ taskForm.addEventListener("submit", async (event) => {
     taskForm.reset();
     titleInput.focus();
   } catch (error) {
-    setFormError(error.message || "Unable to create task");
+    setFormError(getErrorMessage(error, "Unable to create task"));
   } finally {
     addButton.disabled = false;
   }

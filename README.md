@@ -1,66 +1,127 @@
-# Task Manager Assignment
+# Task Manager - Full Stack Technical Assignment
 
-Small full stack Task Manager application built for the technical assignment.
+Small Task Manager application with a Node.js backend and a browser-based frontend.
 
-## Stack
+## Objective Covered
 
-- Frontend: Vanilla HTML, CSS, JavaScript
-- Backend: Node.js + Express
-- Storage: File-based JSON (`data/tasks.json`)
+This implementation includes all core requirements:
 
-## Features Implemented
+- List tasks
+- Add a new task
+- Mark a task as completed
+- Delete a task
+- Show loading and error states
+- Expose REST endpoints with validation
+- Return consistent JSON responses
 
-### Frontend
+## Tech Stack
 
-- Display list of tasks
-- Add new task via form
-- Mark task as completed (checkbox)
-- Delete task
-- Loading state while fetching tasks
-- Error state for fetch/create/update/delete failures
+- Frontend: HTML, CSS, Vanilla JavaScript
+- Backend: Node.js, Express
+- Storage: File-based JSON in data/tasks.json
 
-### Backend
+## Project Structure
 
-- REST API endpoints:
-  - `GET /tasks`
-  - `POST /tasks`
-  - `PATCH /tasks/:id`
-  - `DELETE /tasks/:id`
-- Basic request validation:
-  - `title` required for create
-  - `completed` must be boolean for update
-- Clear JSON response structure:
-  - Success: `{ success: true, data: ... }`
-  - Error: `{ success: false, error: "..." }`
-- Clean separation of API routing and file storage logic
+- public/index.html: Main UI
+- public/styles.css: Basic styling
+- public/app.js: Frontend logic and API integration
+- server/index.js: Express server and route handlers
+- server/taskStore.js: Task persistence layer
+- data/tasks.json: Stored tasks
 
-## Setup
+## Data Model
 
-### Prerequisites
+Task fields:
 
-- Node.js 18+ (or newer LTS)
+- id: unique identifier
+- title: task title
+- completed: boolean status
+- createdAt: ISO timestamp
 
-### Install
+## API Endpoints
 
-```bash
+- GET /tasks
+- POST /tasks
+- PATCH /tasks/:id
+- DELETE /tasks/:id
+
+### Request Examples
+
+Create task:
+
+POST /tasks
+
+{
+  "title": "Buy groceries"
+}
+
+Update task completion:
+
+PATCH /tasks/:id
+
+{
+  "completed": true
+}
+
+### Response Format
+
+All endpoints use one consistent response envelope.
+
+Success:
+
+{
+  "success": true,
+  "data": {},
+  "error": null
+}
+
+Error:
+
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Validation or server error details"
+  }
+}
+
+## Validation Rules
+
+- POST /tasks: title must be a non-empty string
+- PATCH /tasks/:id: completed must be a boolean
+- PATCH and DELETE return 404 if the task id does not exist
+
+## Setup and Run
+
+Prerequisite:
+
+- Node.js 18+
+
+Install dependencies:
+
 npm install
-```
 
-### Run
+Start the server:
 
-```bash
 npm start
-```
 
-Server starts on:
+Application URL:
 
-- `http://localhost:3000`
+http://localhost:3000
 
-Open this URL in your browser.
+The frontend is served by the same backend server, and uses that origin for API calls.
 
-## Notes / Trade-offs
+## Assumptions and Trade-offs
 
-- Kept implementation intentionally small for a 1-2 hour assignment scope.
-- Used file-based persistence (`tasks.json`) to keep setup simple and avoid database overhead.
-- Included only core requirements, without optional bonus features.
-- IDs are generated with timestamp + random suffix, sufficient for assignment use.
+- Scope intentionally kept small to match a 1-2 hour assignment window.
+- Chose file-based persistence instead of a database to minimize setup and keep focus on core full stack behavior.
+- Did not include bonus items (filters, title editing, tests, Docker) to keep core requirements complete and clean.
+
+## Manual Test Checklist
+
+- App loads and fetches task list
+- Add task with valid title
+- Try adding empty title and verify validation feedback
+- Toggle completed status
+- Delete task
+- Stop backend and verify frontend shows a backend connection error
