@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Task Manager</h1>
+        <p>Small full stack technical assignment</p>
+      </header>
+
+      <section class="card">
+        <form id="taskForm" class="task-form">
+          <label for="title" class="sr-only">Task title</label>
+          <input
+            id="title"
+            name="title"
+            type="text"
+            placeholder="Add a task..."
+            maxlength="120"
+            required
+          />
+          <button id="addButton" type="submit">Add Task</button>
+        </form>
+        <p id="formError" class="error hidden" role="alert"></p>
+      </section>
+
+      <section class="card">
+        <div id="loading" class="loading">Loading tasks...</div>
+        <p id="taskError" class="error hidden" role="alert"></p>
+        <ul id="taskList" class="task-list"></ul>
+        <p id="emptyState" class="empty hidden">No tasks yet. Create your first one.</p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "task-manager-assignment",
+  "version": "1.0.0",
+  "description": "Small full stack task manager app",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js"
+  },
+  "keywords": [
+    "assignment",
+    "task-manager",
+    "full-stack"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
